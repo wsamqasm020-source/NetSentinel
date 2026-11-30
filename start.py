@@ -86,7 +86,7 @@ def main():
         server = subprocess.Popen(
             [
                 sys.executable, "-m", "uvicorn", "main:app",
-                "--host", "127.0.0.1", "--port", "8001",
+                "--host", "0.0.0.0", "--port", "8001",
             ],
             cwd=BACKEND,
             env=env,

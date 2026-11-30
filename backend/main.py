@@ -301,8 +301,11 @@ def stats():
     tl = [dict(r) for r in db.execute("""SELECT substr(first_seen,12,5) minute, risk_level, COUNT(*) n FROM connections
         WHERE first_seen >= strftime('%Y-%m-%dT%H:%M', 'now','-30 minutes') GROUP BY minute, risk_level ORDER BY minute""")]
     ac = db.execute("SELECT COUNT(*) FROM alerts").fetchone()[0]
+    # Get connected agents info
+    agents = [dict(r) for r in db.execute("""SELECT agent_id, hostname, state, last_heartbeat 
+        FROM agent_state ORDER BY last_heartbeat DESC""")]
     db.close()
-    return {"total": total, "levels": lv, "alerts": ac, "top_destinations": top, "timeline": tl}
+    return {"total": total, "levels": lv, "alerts": ac, "top_destinations": top, "timeline": tl, "agents": agents}
 
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 @app.get("/")

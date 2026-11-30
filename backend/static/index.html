@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NetSentinel — مركز العمليات الأمنية</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛡️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#04070d;--panel:#080d16;--card:#0b111c;--line:rgba(96,165,250,.09);--line2:rgba(96,165,250,.2);
+  --txt:#e8eef8;--mut:#8a9bb5;--ac:#3b9eff;--ac-d:#1e40af;--sky:#a78bfa;
+  --ok:#34d399;--warn:#fbbf24;--bad:#f87171;--r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{
+  font-family:Cairo,Tahoma,sans-serif;color:var(--txt);min-height:100vh;padding:16px;overflow-x:hidden;
+  background:
+    radial-gradient(1000px 520px at 50% -12%,rgba(59,158,255,.11),transparent 62%),
+    radial-gradient(rgba(96,165,250,.06) 1px,transparent 1px) 0 0/22px 22px,
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:rgba(59,158,255,.3)}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:rgba(96,165,250,.15);border-radius:8px}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- shell ---------- */
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);gap:16px;max-width:1500px;margin:auto;
+  background:rgba(7,10,17,.72);border:1px solid var(--line);border-radius:26px;padding:14px;
+  backdrop-filter:blur(10px);box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.03)}
+aside{background:linear-gradient(180deg,#0a101a,#070b12);border:1px solid var(--line);border-radius:20px;
+  padding:18px 12px;display:flex;flex-direction:column;gap:4px;min-height:calc(100vh - 64px);position:sticky;top:16px;align-self:start}
+.logo{display:flex;align-items:center;gap:10px;padding:2px 8px 20px;font-weight:800;font-size:18px;letter-spacing:.3px}
+.logo .mark{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;
+  background:linear-gradient(135deg,rgba(59,158,255,.25),rgba(15,118,110,.15));border:1px solid var(--line2);box-shadow:0 0 18px rgba(59,158,255,.18)}
+.logo .mark svg{width:20px;height:20px;color:var(--ac)}
+.logo b{color:var(--ac)}
+.sec{font-size:11px;color:var(--mut);opacity:.7;padding:10px 12px 6px}
+.nav{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:12px;color:var(--mut);cursor:pointer;
+  font-size:14px;font-weight:500;transition:background .2s,color .2s;user-select:none;border:0;background:none;font-family:inherit;text-align:start;width:100%}
+.nav svg{width:18px;height:18px;flex:none}
+.nav:hover{color:var(--txt);background:rgba(96,165,250,.05)}
+.nav.on{color:var(--ac);background:linear-gradient(270deg,rgba(59,158,255,.14),rgba(59,158,255,.02));box-shadow:inset -3px 0 0 var(--ac)}
+.nav:focus-visible,.pill:focus-visible,.btn:focus-visible,.ic:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.sp{flex:1}
+.sys{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px;background:rgba(59,158,255,.03);font-size:12px}
+.sys .row{display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--mut);flex:none}
+.dot.live{background:var(--ac);box-shadow:0 0 0 0 rgba(59,158,255,.6);animation:pulse 2s infinite}
+.dot.off{background:var(--bad)}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(59,158,255,.55)}70%{box-shadow:0 0 0 8px rgba(59,158,255,0)}100%{box-shadow:0 0 0 0 rgba(59,158,255,0)}}
+
+main{display:flex;flex-direction:column;gap:14px;min-width:0}
+
+/* ---------- top ---------- */
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:4px 4px 0}
+.top .ttl{flex:1;min-width:220px}
+.top h1{font-size:23px;font-weight:700;line-height:1.3}
+.top h1 span{color:var(--ac);text-shadow:0 0 18px rgba(59,158,255,.35)}
+.top p{color:var(--mut);font-size:12.5px}
+.ic{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--mut);transition:.2s}
+.ic:hover{color:var(--ac);border-color:var(--line2)}
+.ic svg{width:18px;height:18px}
+.av{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px 12px 5px 6px;font-size:12px;font-weight:600;line-height:1.35}
+.av i{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--ac),var(--ac-d));flex:none;box-shadow:0 0 14px rgba(59,158,255,.3)}
+
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{padding:8px 18px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--txt);cursor:pointer;
+  font:inherit;font-size:13px;font-weight:500;transition:border-color .2s,box-shadow .2s,background .2s;white-space:nowrap}
+.pill:hover:not(:disabled){border-color:var(--line2);box-shadow:0 0 14px rgba(59,158,255,.1)}
+.pill:disabled{opacity:.4;cursor:not-allowed}
+.pill.on{background:rgba(59,158,255,.14);border-color:rgba(59,158,255,.45);color:var(--ac)}
+.pill.go{background:linear-gradient(135deg,rgba(59,158,255,.22),rgba(15,118,110,.18));border-color:rgba(59,158,255,.45);color:var(--ac)}
+.pill.stop{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.35);color:var(--bad)}
+.search{flex:1;min-width:200px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px 16px;color:var(--mut);font:inherit;font-size:13px;outline:none}
+
+/* ---------- cards ---------- */
+.g{display:grid;gap:14px}
+.card{background:linear-gradient(180deg,rgba(14,20,34,.92),rgba(8,12,21,.92));border:1px solid var(--line);border-radius:var(--r);
+  padding:18px;min-width:0;position:relative;transition:border-color .3s,box-shadow .3s}
+.card::before{content:"";position:absolute;top:0;inset-inline:24px;height:1px;background:linear-gradient(90deg,transparent,rgba(59,158,255,.35),transparent);pointer-events:none}
+.card:hover{border-color:rgba(96,165,250,.16)}
+.card h3{font-size:13.5px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-height:26px}
+.card h3::before{content:"";width:6px;height:6px;border-radius:2px;background:var(--ac);box-shadow:0 0 8px var(--ac);flex:none}
+.card h3>.end{margin-inline-start:auto}
+.big{font-size:40px;font-weight:800;line-height:1.1;margin:8px 0 4px;font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(59,158,255,.25)}
+.mut{color:var(--mut);font-size:12px}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.rg{display:flex;gap:4px;background:rgba(0,0,0,.25);border:1px solid var(--line);border-radius:10px;padding:3px}
+.rg .pill{padding:3px 10px;font-size:11.5px;border-radius:8px;border-color:transparent;background:none}
+.rg .pill.on{background:rgba(59,158,255,.16);color:var(--ac)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:290px minmax(0,1fr) 290px;gap:14px}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.col>.card{flex:1}
+.globe-card{padding:0;overflow:hidden;display:flex;flex-direction:column;min-height:470px;
+  background:radial-gradient(ellipse at 50% 45%,rgba(18,40,75,.55),rgba(6,9,17,.95) 70%)}
+.globe-head{position:absolute;top:16px;inset-inline:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;z-index:2;pointer-events:none}
+.globe-head h3{margin:0}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:11.5px;color:var(--txt);background:rgba(4,7,15,.6);border:1px solid var(--line2);border-radius:20px;padding:4px 11px;backdrop-filter:blur(6px)}
+#globe{flex:1;width:100%;min-height:380px;display:block}
+.globe-foot{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--line);background:rgba(3,6,13,.55)}
+.globe-foot div{padding:12px 14px;text-align:center}
+.globe-foot div+div{border-inline-start:1px solid var(--line)}
+.globe-foot b{display:block;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+
+.cta{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  background:radial-gradient(circle at 50% 120%,rgba(59,158,255,.28),rgba(8,12,21,.92) 65%)}
+.cta h3{justify-content:center}
+.btn{border:0;border-radius:12px;padding:10px 20px;background:linear-gradient(135deg,#7cc0ff,#2563eb);color:#03102a;font:inherit;font-weight:700;cursor:pointer;font-size:13px;box-shadow:0 0 20px rgba(59,158,255,.3);transition:filter .2s,box-shadow .2s}
+.btn:hover{filter:brightness(1.08);box-shadow:0 0 28px rgba(59,158,255,.45)}
+
+/* ring */
+.ring-wrap{position:relative;width:150px;height:150px;margin:4px auto 8px}
+.ring{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:rgba(96,165,250,.08)}
+.ring .fg{stroke:var(--ac);stroke-linecap:round;transition:stroke-dashoffset .8s ease,stroke .4s;filter:drop-shadow(0 0 6px rgba(59,158,255,.55))}
+.ring-val{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-val b{font-size:32px;font-weight:800;font-variant-numeric:tabular-nums}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.kpi b{font-size:28px;font-weight:800;display:block;margin:4px 0 10px;font-variant-numeric:tabular-nums}
+.kbar{height:5px;border-radius:5px;background:rgba(96,165,250,.08);overflow:hidden}
+.kbar i{display:block;height:100%;width:0;border-radius:5px;transition:width .8s ease}
+
+/* tables */
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{color:var(--mut);font-weight:500;text-align:right;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px;position:sticky;top:0;background:#0a101a;z-index:1}
+td{text-align:right;padding:9px 8px;border-bottom:1px solid rgba(96,165,250,.05);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:rgba(59,158,255,.04)}
+tr.click{cursor:pointer}
+.tag{display:inline-block;padding:2px 10px;border-radius:20px;font-size:11px;font-weight:600;background:rgba(52,211,153,.12);color:var(--ok);border:1px solid rgba(52,211,153,.25)}
+.tag.w{background:rgba(251,191,36,.12);color:var(--warn);border-color:rgba(251,191,36,.25)}
+.tag.b{background:rgba(248,113,113,.12);color:var(--bad);border-color:rgba(248,113,113,.25)}
+.empty{color:var(--mut);text-align:center;padding:28px 0;font-size:13px}
+
+/* traffic chart */
+.chart{position:relative;height:240px}
+.chart svg{width:100%;height:100%;display:block}
+#tip{position:absolute;pointer-events:none;background:rgba(5,9,17,.95);border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font-size:12px;display:none;white-space:nowrap;z-index:5;line-height:1.7;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#tline{position:absolute;top:0;bottom:0;width:1px;background:rgba(96,165,250,.35);display:none;pointer-events:none}
+#tdot{position:absolute;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--ac);border:2px solid #fff;display:none;pointer-events:none;box-shadow:0 0 12px var(--ac)}
+#trafEmpty{position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:var(--mut);font-size:13px}
+.leg{display:flex;gap:14px;justify-content:center;font-size:11.5px;color:var(--mut);margin-top:8px}
+.leg i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-inline-end:6px;vertical-align:middle}
+.doughnut-box{height:180px;position:relative}
+
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.filters input,.filters select{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font:inherit;font-size:12px;outline:none;transition:border-color .2s}
+.filters input:focus,.filters select:focus{border-color:rgba(59,158,255,.45)}
+.filters input{flex:1;min-width:140px}
+.filters select option{background:#0b111c}
+
+/* pages */
+.page{display:none}
+.page.on{display:flex;flex-direction:column;gap:14px;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+#detail{white-space:pre-wrap;font-size:12.5px;line-height:1.9;background:rgba(59,158,255,.03);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:50px}
+
+#err-bar{padding:10px 16px;border-radius:12px;font-size:12.5px;display:none}
+#err-bar:not(:empty){display:block;background:rgba(248,113,113,.1);color:var(--bad);border:1px solid rgba(248,113,113,.3)}
+#err-bar[data-ok]:not(:empty){background:rgba(59,158,255,.08);color:var(--ac);border-color:rgba(59,158,255,.3)}
+
+.rep{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.rep>div{background:rgba(59,158,255,.03);border:1px solid var(--line);border-radius:14px;padding:14px}
+.rep-v{font-size:28px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums}
+#repText{font-size:13px;line-height:1.9}
+
+/* login */
+#login{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:999;padding:16px;
+  background:radial-gradient(800px 500px at 50% 0,rgba(59,158,255,.14),transparent 60%),radial-gradient(rgba(96,165,250,.06) 1px,transparent 1px) 0 0/22px 22px,#04070d}
+#login.hide{display:none}
+.login-box{background:linear-gradient(180deg,rgba(14,20,34,.95),rgba(8,12,21,.95));border:1px solid var(--line2);border-radius:22px;padding:32px 28px;display:flex;flex-direction:column;gap:14px;width:100%;max-width:360px;box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px rgba(59,158,255,.08)}
+.login-box h2{font-size:21px;font-weight:800;display:flex;align-items:center;gap:10px}
+.login-box h2 b{color:var(--ac)}
+.login-box input{background:#060a12;color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:12px 15px;font:inherit;font-size:13px;outline:none;direction:ltr;text-align:left}
+.login-box input:focus{border-color:rgba(59,158,255,.5)}
+
+/* responsive */
+@media(max-width:1280px){.hero{grid-template-columns:260px minmax(0,1fr)}.hero .col.side2{grid-column:1/-1;flex-direction:row}.hero .col.side2>.card{flex:1}}
+@media(max-width:1100px){
+  .app{grid-template-columns:74px minmax(0,1fr)}
+  aside{padding:14px 8px;align-items:center}
+  .logo span,.nav span,.sec,.sys{display:none}
+  .logo{padding:2px 0 16px}
+  .nav{justify-content:center;padding:12px}
+  .hero{grid-template-columns:1fr}.hero .col.side1{flex-direction:row}.hero .col.side1>.card{flex:1}
+  .g3b,.g-log{grid-template-columns:1fr!important}
+}
+@media(max-width:760px){
+  body{padding:8px}
+  .app{grid-template-columns:1fr;padding:10px;border-radius:20px}
+  aside{position:static;min-height:0;flex-direction:row;overflow-x:auto;padding:8px;gap:2px}
+  .sp{display:none}.logo{padding:0 6px 0 4px}
+  .hero .col.side1,.hero .col.side2{flex-direction:column}
+  .kpis{grid-template-columns:1fr 1fr}
+  .rep{grid-template-columns:1fr}
+  .g2{grid-template-columns:1fr!important}
+  #globe{min-height:320px}.globe-card{min-height:400px}
+  .big{font-size:34px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login">
+  <div class="login-box">
+    <h2>🛡️ <span>Net<b>Sentinel</b></span></h2>
+    <p class="mut">أدخل مفتاح الإدارة للمتابعة إلى مركز العمليات الأمنية</p>
+    <input id="key" type="password" placeholder="Admin Key" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="btn" onclick="doLogin()">دخول</button>
+    <small id="lerr" style="color:var(--bad);min-height:16px"></small>
+  </div>
+</div>
+
+<div class="app">
+<aside>
+  <div class="logo">
+    <div class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    <span>Net<b>Sentinel</b></span>
+  </div>
+  <div class="sec">القائمة</div>
+  <button class="nav on" data-page="dashboard" onclick="go('dashboard')" title="لوحة التحكم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span>لوحة التحكم</span></button>
+  <button class="nav" data-page="devices" onclick="go('devices')" title="الأجهزة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>الأجهزة</span></button>
+  <button class="nav" data-page="analysis" onclick="go('analysis')" title="التحليل"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.2 15.9A10 10 0 1 1 8 2.8"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg><span>التحليل</span></button>
+  <button class="nav" data-page="connections" onclick="go('connections')" title="سجل الاتصالات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>سجل الاتصالات</span></button>
+  <button class="nav" data-page="alerts" onclick="go('alerts')" title="التنبيهات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg><span>التنبيهات</span></button>
+  <div class="sp"></div>
+  <button class="nav" data-page="settings" onclick="go('settings')" title="الإعدادات"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg><span>الإعدادات</span></button>
+  <button class="nav" data-page="support" onclick="go('support')" title="الدعم"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg><span>الدعم</span></button>
+  <div class="sys">
+    <div class="row"><i class="dot" id="sysDot"></i><b id="sysState" style="font-weight:600">جارٍ الاتصال…</b></div>
+    <div class="mut" style="margin-top:4px" id="sysSub">حالة العميل</div>
+  </div>
+</aside>
+
+<main>
+  <!-- TOP -->
+  <div class="top">
+    <div class="ttl"><h1>مركز <span>العمليات الأمنية</span></h1><p>أهلاً Qasim — نظرة عامة لحظية على أمن شبكتك</p></div>
+    <button class="ic" title="التنبيهات" onclick="go('alerts')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg></button>
+    <button class="ic" title="الإعدادات" onclick="go('settings')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg></button>
+    <div class="av"><i></i><div id="agentName">QASIM<br><span class="mut" id="agentSub">جارٍ الاتصال…</span></div></div>
+  </div>
+
+  <!-- CONTROL BAR -->
+  <div class="bar">
+    <button class="pill go" onclick="ctl('start')">▶ بدء المراقبة</button>
+    <button class="pill stop" onclick="ctl('stop')">■ إيقاف</button>
+    <button class="pill" onclick="resetData()">مسح كل البيانات</button>
+    <input class="search" type="text" placeholder="🎙 اسأل NetSentinel أي شيء (قريباً)" disabled>
+  </div>
+
+  <div id="err-bar" role="alert"></div>
+
+  <!-- ===== DASHBOARD ===== -->
+  <div id="page-dashboard" class="page on">
+
+    <div class="hero">
+      <!-- side 1 -->
+      <div class="col side1">
+        <div class="card">
+          <h3>إجمالي الاتصالات
+            <div class="rg end" id="rg">
+              <button class="pill" data-n="5">5د</button>
+              <button class="pill" data-n="15">15د</button>
+              <button class="pill on" data-n="30">30د</button>
+              <button class="pill" data-n="60">1س</button>
+            </div>
+          </h3>
+          <div class="big" id="tot">0</div>
+          <div class="mut"><span class="ok" id="pct"></span> <span id="netLabel"></span></div>
+        </div>
+        <div class="card cta">
+          <h3>قرارات مدعومة بالبيانات</h3>
+          <div class="mut" style="line-height:1.8">حلّل حركة الشبكة واكتشف التهديدات بذكاء تلقائي.</div>
+          <button class="btn" onclick="go('analysis')">استكشف التحليل الذكي</button>
+        </div>
+      </div>
+
+      <!-- globe -->
+      <div class="card globe-card">
+        <div class="globe-head">
+          <h3>خريطة الاتصالات العالمية</h3>
+          <span class="chip"><i class="dot" id="gDot"></i><span id="gState">بانتظار العميل</span></span>
+        </div>
+        <canvas id="globe" aria-label="تمثيل مرئي للاتصالات"></canvas>
+        <div class="globe-foot">
+          <div><span class="mut">الوجهات الأكثر نشاطاً</span><b id="gDest">0</b></div>
+          <div><span class="mut">الأجهزة المحلية</span><b id="gDev">0</b></div>
+          <div><span class="mut">آخر فحص</span><b id="gScan">—</b></div>
+        </div>
+      </div>
+
+      <!-- side 2 -->
+      <div class="col side2">
+        <div class="card" style="text-align:center">
+          <h3>مؤشر الأمان</h3>
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="50"/><circle class="fg" id="ringFg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/></svg>
+            <div class="ring-val"><b id="safeVal">—</b><span class="mut">اتصالات آمنة</span></div>
+          </div>
+          <div class="mut" id="safeTxt">بانتظار البيانات</div>
+        </div>
+        <div class="card">
+          <h3>توزيع التصنيفات</h3>
+          <div class="doughnut-box"><canvas id="ch1"></canvas></div>
+          <div class="leg"><span><i style="background:var(--ok)"></i>آمن</span><span><i style="background:var(--warn)"></i>مشبوه</span><span><i style="background:var(--bad)"></i>خطر</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpis">
+      <div class="card kpi"><span class="mut">آمنة</span><b class="ok" id="n0">0</b><div class="kbar"><i id="b0" style="background:var(--ok)"></i></div></div>
+      <div class="card kpi"><span class="mut">مشبوهة</span><b class="warn" id="n1">0</b><div class="kbar"><i id="b1" style="background:var(--warn)"></i></div></div>
+      <div class="card kpi"><span class="mut">عالية الخطورة</span><b class="bad" id="n2">0</b><div class="kbar"><i id="b2" style="background:var(--bad)"></i></div></div>
+      <div class="card kpi"><span class="mut">التنبيهات</span><b id="al">0</b><div class="kbar"><i id="b3" style="background:var(--ac)"></i></div></div>
+    </div>
+
+    <!-- Traffic -->
+    <div class="card">
+      <h3>حركة الشبكة — ميجابايت/دقيقة
+        <span class="leg end" style="margin:0"><span><i style="background:var(--ac)"></i>وارد</span><span><i style="background:var(--sky)"></i>صادر</span></span>
+      </h3>
+      <div class="chart" id="ch">
+        <svg id="svg" viewBox="0 0 800 240" preserveAspectRatio="none"></svg>
+        <div id="tline"></div><div id="tdot"></div><div id="tip"></div>
+        <div id="trafEmpty">لا توجد بيانات حركة بعد</div>
+      </div>
+    </div>
+
+    <div class="g g3b" style="grid-template-columns:1.6fr 1fr">
+      <div class="card">
+        <h3>الأجهزة الموجودة على الشبكة المحلية</h3>
+        <div class="mut" id="netMeta" style="margin-bottom:10px">بانتظار قراءة العميل…</div>
+        <div class="wrap"><table><thead><tr><th>الواجهة</th><th>النوع</th><th>اسم الجهاز</th><th>IP</th><th>MAC</th><th>الحالة</th><th>آخر رصد</th></tr></thead><tbody id="devBody"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>التنبيهات الأمنية <button class="pill end" style="padding:4px 12px;font-size:11.5px" onclick="go('alerts')">عرض الكل</button></h3>
+        <div class="wrap" style="max-height:280px;overflow:auto"><table><thead><tr><th>الوقت</th><th>الوجهة</th><th>النوع</th><th>الدرجة</th></tr></thead><tbody id="alertBody"></tbody></table></div>
+        <div id="alertEmpty" class="empty">✓ لا توجد تنبيهات</div>
+      </div>
+    </div>
+
+    <div class="g g-log" style="grid-template-columns:1fr 2.2fr">
+      <div class="card">
+        <h3>أكثر الوجهات تكراراً</h3>
+        <div class="wrap"><table><thead><tr><th>IP</th><th>العدد</th><th>أعلى درجة</th></tr></thead><tbody id="topBody"></tbody></table></div>
+      </div>
+      <div class="card">
+        <h3>سجل الاتصالات <button class="pill end" style="padding:4px 12px;font-size:11.5px" onclick="go('connections')">عرض الكل</button></h3>
+        <div class="filters">
+          <input id="qd" placeholder="بحث IP / عملية" oninput="loadConns()">
+          <select id="lvd" onchange="loadConns()"><option value="">كل التصنيفات</option><option value="Normal">آمن</option><option value="Suspicious">مشبوه</option><option value="High Risk">عالي الخطورة</option></select>
+          <select id="prd" onchange="loadConns()"><option value="">TCP + UDP</option><option>TCP</option><option>UDP</option></select>
+        </div>
+        <div class="wrap" style="max-height:320px;overflow:auto">
+          <table><thead><tr><th>الوقت</th><th>المصدر</th><th>الوجهة</th><th>العملية</th><th>البروتوكول</th><th>الحالة</th><th>التصنيف</th></tr></thead><tbody id="logBody"></tbody></table>
+        </div>
+      </div>
+    </div>
+  </div><!-- /dashboard -->
+
+  <!-- ===== DEVICES ===== -->
+  <div id="page-devices" class="page">
+    <div class="card">
+      <h3>الأجهزة على الشبكة المحلية <a id="routerLink" class="end" href="http://192.168.0.1/" target="_blank" rel="noopener" style="color:var(--ac);font-size:12px;text-decoration:none">فتح صفحة الراوتر ↗</a></h3>
+      <div class="mut" id="netMetaFull" style="margin-bottom:12px">بانتظار قراءة العميل…</div>
+      <div class="wrap"><table><thead><tr><th>الواجهة</th><th>النوع</th><th>اسم الجهاز</th><th>IP</th><th>MAC</th><th>الحالة</th><th>أول رصد</th><th>آخر رصد</th></tr></thead><tbody id="devBodyFull"></tbody></table></div>
+    </div>
+  </div>
+
+  <!-- ===== ANALYSIS ===== -->
+  <div id="page-analysis" class="page">
+    <div class="card" id="analysisReport" style="display:none">
+      <h3>ملخص التحليل الفوري</h3>
+      <div class="rep">
+        <div><div class="mut">الأجهزة المتصلة</div><div class="rep-v" id="repDevices">—</div></div>
+        <div><div class="mut">الاتصالات النشطة</div><div class="rep-v" id="repConns">—</div></div>
+        <div><div class="mut">مستوى الأمان</div><div class="rep-v" id="repSafety">—</div></div>
+      </div>
+      <div style="margin-top:14px;padding:14px;background:rgba(59,158,255,.03);border:1px solid var(--line);border-radius:12px">
+        <div class="mut" style="margin-bottom:6px">🔍 النتائج:</div>
+        <div id="repText"></div>
+      </div>
+    </div>
+    <div class="g g2" style="grid-template-columns:1fr 1fr">
+      <div class="card"><h3>توزيع التصنيفات</h3><div class="doughnut-box" style="height:220px"><canvas id="ch1b"></canvas></div></div>
+      <div class="card"><h3>الاتصالات خلال آخر 30 دقيقة</h3><div style="height:220px;position:relative"><canvas id="ch2"></canvas></div></div>
+    </div>
+    <div class="card"><h3>حركة الشبكة العامة — ميجابايت/دقيقة</h3><div style="height:240px;position:relative"><canvas id="ch3b"></canvas></div></div>
+  </div>
+
+  <!-- ===== CONNECTIONS ===== -->
+  <div id="page-connections" class="page">
+    <div class="card">
+      <h3>سجل الاتصالات الكامل</h3>
+      <div class="filters">
+        <input id="q" placeholder="بحث: IP / عملية / منفذ" oninput="connOffset=0;loadConns()">
+        <select id="lv" onchange="connOffset=0;loadConns()"><option value="">كل التصنيفات</option><option value="Normal">آمن</option><option value="Suspicious">مشبوه</option><option value="High Risk">عالي الخطورة</option></select>
+        <select id="proto" onchange="connOffset=0;loadConns()"><option value="">TCP + UDP</option><option>TCP</option><option>UDP</option></select>
+        <button class="pill" onclick="exportConns()">تصدير CSV</button>
+        <button class="pill" id="prevPage" onclick="changePage(-1)" disabled>السابق</button>
+        <span id="pageInfo" class="mut" style="align-self:center"></span>
+        <button class="pill" id="nextPage" onclick="changePage(1)" disabled>التالي</button>
+      </div>
+      <div class="wrap" style="max-height:560px;overflow:auto"><table><thead><tr><th>الوقت</th><th>المصدر</th><th>الوجهة</th><th>البروتوكول</th><th>العملية</th><th>المدة (ث)</th><th>الحالة</th><th>التصنيف</th><th>الدرجة</th></tr></thead><tbody id="conns"></tbody></table></div>
+    </div>
+    <div class="card"><h3>تفاصيل الاتصال المحدد</h3><div id="detail">—</div></div>
+  </div>
+
+  <!-- ===== ALERTS ===== -->
+  <div id="page-alerts" class="page">
+    <div class="card">
+      <h3>التنبيهات الأمنية</h3>
+      <div class="wrap"><table><thead><tr><th>الوقت</th><th>الوجهة</th><th>النوع</th><th>الدرجة</th><th>السبب</th></tr></thead><tbody id="alertsFull"></tbody></table></div>
+      <div id="alertsEmptyFull" class="empty">✓ لا توجد تنبيهات</div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS ===== -->
+  <div id="page-settings" class="page">
+    <div class="card"><h3>الإعدادات</h3><p class="mut" style="line-height:1.9">الإعدادات المتقدمة قيد التطوير. التحكم في المراقبة متاح من شريط الأزرار أعلاه.</p></div>
+  </div>
+
+  <!-- ===== SUPPORT ===== -->
+  <div id="page-support" class="page">
+    <div class="card"><h3>الدعم</h3><p class="mut" style="line-height:1.9">NetSentinel نظام مراقبة أمن شبكة ذكي يصنّف الاتصالات تلقائياً ويكتشف التهديدات لحظياً.<br><br>تأكد من تشغيل <b style="color:var(--txt)">agent.py</b> على الجهاز المراد مراقبته واضغط «بدء المراقبة».</p></div>
+  </div>
+
+</main>
+</div>
+
+<script>
+let KEY=sessionStorage.getItem("nskey")||"";
+let c1,c1b,c2,c3b,timer,connOffset=0,connRequest=0,currentRows=[],trafficRange=30,_traffic=[];
+
+const $=id=>document.getElementById(id);
+const lvAr={"Normal":"آمن","Suspicious":"مشبوه","High Risk":"عالي الخطورة"};
+const tagCls=l=>l==="High Risk"?"b":l==="Suspicious"?"w":"";
+const scoreCls=s=>(+s>=70)?"bad":(+s>=40)?"warn":"ok";
+const fmtDT=s=>s?String(s).slice(0,19).replace("T"," "):"—";
+const fmtT=s=>s?String(s).slice(11,19):"—";
+
+if(typeof Chart!=="undefined"){Chart.defaults.font.family="Cairo, Tahoma, sans-serif";Chart.defaults.color="#8a9bb5";}
+
+/* ---------- NAV ---------- */
+function nav(name,el){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("on"));
+  document.querySelectorAll(".nav").forEach(n=>n.classList.remove("on"));
+  const pg=$("page-"+name);if(pg)pg.classList.add("on");
+  if(el)el.classList.add("on");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+function go(name){nav(name,document.querySelector('.nav[data-page="'+name+'"]'));}
+
+/* ---------- MESSAGES ---------- */
+function showErr(msg,ok=false){const e=$("err-bar");e.textContent=msg;if(ok)e.dataset.ok="1";else delete e.dataset.ok;}
+
+/* ---------- API ---------- */
+async function api(p,o={}){
+  const r=await fetch("/api/"+p,{...o,headers:{"X-API-Key":KEY,"Content-Type":"application/json"}});
+  if(r.status===401)throw new Error("auth");
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  return r.json();
+}
+function onAuthFail(e,prefix){
+  if(e.message==="auth"){sessionStorage.removeItem("nskey");location.reload();}
+  else showErr(prefix+e.message);
+}
+
+function mkCell(tr,txt){const td=document.createElement("td");td.dir="auto";td.textContent=txt??"";tr.appendChild(td);return td;}
+function mkBadge(td,l){const s=document.createElement("span");s.className="tag "+tagCls(l);s.textContent=lvAr[l]||l||"—";td.appendChild(s);}
+function emptyRow(tb,cols,text){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=cols;td.className="empty";td.textContent=text;tr.appendChild(td);tb.appendChild(tr);}
+function setAgent(name,sub){
+  const el=$("agentName");el.textContent=name;el.appendChild(document.createElement("br"));
+  const s=document.createElement("span");s.className="mut";s.id="agentSub";s.textContent=sub;el.appendChild(s);
+}
+
+/* ---------- LOGIN ---------- */
+async function doLogin(){
+  KEY=$("key").value.trim();
+  if(!KEY){$("lerr").textContent="أدخل المفتاح";return;}
+  try{await api("stats");sessionStorage.setItem("nskey",KEY);$("login").classList.add("hide");$("lerr").textContent="";start();}
+  catch(e){$("lerr").textContent=e.message==="auth"?"مفتاح غير صحيح":"تعذر الاتصال بالسيرفر";}
+}
+
+/* ---------- CONTROL ---------- */
+async function ctl(c){
+  try{
+    await api("control",{method:"POST",body:JSON.stringify({command:c})});
+    showErr("");
+    if(c==="start"){
+      showErr("⚡ بدء المراقبة والتحليل الفوري للشبكة...",true);
+      await new Promise(r=>setTimeout(r,3000));
+      const [s,network]=await Promise.all([api("stats"),api("network/devices")]);
+      const devCount=(network.interfaces||[]).length+(network.devices||[]).length;
+      const lv=s.levels||{},total=s.total||0;
+      const safetyPct=total>0?Math.round((lv["Normal"]||0)/total*100):100;
+      $("repDevices").textContent=devCount;
+      $("repConns").textContent=total;
+      $("repSafety").textContent=safetyPct+"%";
+      $("repSafety").className="rep-v "+(safetyPct>=90?"ok":safetyPct>=70?"warn":"bad");
+      let txt="";
+      if(devCount>0)txt+=`✓ تم اكتشاف ${devCount} جهاز على الشبكة المحلية.<br>`;
+      if(total>0){
+        txt+=`✓ رصد ${total} اتصال: ${lv["Normal"]||0} آمن، ${lv["Suspicious"]||0} مشبوه، ${lv["High Risk"]||0} عالي الخطورة.<br>`;
+        if(safetyPct>=90)txt+="✓ مستوى الأمان ممتاز — لا توجد تهديدات مكتشفة.";
+        else if(safetyPct>=70)txt+="⚠ مستوى الأمان جيد — توجد بعض الاتصالات المشبوهة.";
+        else txt+="⚠ تحذير: توجد اتصالات عالية الخطورة. راجع التنبيهات.";
+      }else txt+="⏳ لم يتم رصد اتصالات بعد. انتظر قليلاً...";
+      $("repText").innerHTML=txt;
+      $("analysisReport").style.display="block";
+      await refresh();
+      go("analysis");
+      showErr("✓ تم بدء المراقبة وتحليل الشبكة. النتائج معروضة أدناه.",true);
+    }else{
+      showErr("تم إيقاف المراقبة.",true);
+      refresh();
+    }
+  }catch(e){onAuthFail(e,"تعذر تنفيذ الأمر: ");}
+}
+
+async function resetData(){
+  if(!confirm("راح تنمسح الاتصالات والتنبيهات وحركة الشبكة. متأكد؟"))return;
+  try{
+    await api("reset",{method:"POST"});
+    ["q","lv","proto","qd","lvd","prd"].forEach(id=>{if($(id))$(id).value="";});
+    connOffset=0;$("detail").textContent="—";
+    await refresh();showErr("تم مسح البيانات.",true);
+  }catch(e){onAuthFail(e,"تعذر مسح البيانات: ");}
+}
+
+/* ---------- GLOBE ---------- */
+const Globe=(()=>{
+  const cv=$("globe");if(!cv||!cv.getContext)return{setTargets(){}};
+  const ctx=cv.getContext("2d");
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let w=0,h=0,r=0,rot=.6,last=0,targets=[];
+  const pts=[],N=1200;
+  for(let i=0;i<N;i++){const y=1-(i+.5)/N*2,rr=Math.sqrt(1-y*y),th=i*2.399963229728653;pts.push([Math.cos(th)*rr,y,Math.sin(th)*rr]);}
+  const TILT=.38,ct=Math.cos(TILT),st=Math.sin(TILT);
+  const ll=(la,lo)=>{la*=Math.PI/180;lo*=Math.PI/180;return[Math.cos(la)*Math.sin(lo),Math.sin(la),Math.cos(la)*Math.cos(lo)];};
+  const home=ll(25,35);
+  function P(p){const c=Math.cos(rot),s=Math.sin(rot);const x1=p[0]*c+p[2]*s,z1=-p[0]*s+p[2]*c;const y2=p[1]*ct-z1*st,z2=p[1]*st+z1*ct;return[w/2+x1*r,h/2-y2*r,z2];}
+  function hash(str){let a=2166136261;for(const ch of String(str)){a^=ch.charCodeAt(0);a=Math.imul(a,16777619);}return a>>>0;}
+  function slerp(a,b,t){const d=Math.min(1,Math.max(-1,a[0]*b[0]+a[1]*b[1]+a[2]*b[2])),om=Math.acos(d);if(om<1e-4)return a.slice();const so=Math.sin(om),k1=Math.sin((1-t)*om)/so,k2=Math.sin(t*om)/so;return[a[0]*k1+b[0]*k2,a[1]*k1+b[1]*k2,a[2]*k1+b[2]*k2];}
+  function arcPt(a,b,t){const p=slerp(a,b,t),m=1+.22*Math.sin(Math.PI*t);return[p[0]*m,p[1]*m,p[2]*m];}
+  const col=s=>s>=70?"248,113,113":s>=40?"251,191,36":"59,158,255";
+  function resize(){
+    const b=cv.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2);
+    w=b.width;h=b.height;if(!w||!h)return;
+    cv.width=Math.round(w*d);cv.height=Math.round(h*d);ctx.setTransform(d,0,0,d,0,0);
+    r=Math.min(w,h)*.36;draw(performance.now());
+  }
+  function draw(now){
+    if(!w||!h)return;
+    ctx.clearRect(0,0,w,h);
+    const cx=w/2,cy=h/2;
+    let g=ctx.createRadialGradient(cx,cy,r*.7,cx,cy,r*1.6);
+    g.addColorStop(0,"rgba(59,158,255,.20)");g.addColorStop(.4,"rgba(59,158,255,.06)");g.addColorStop(1,"rgba(59,158,255,0)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r*1.6,0,Math.PI*2);ctx.fill();
+    // orbit (back half)
+    ctx.save();ctx.strokeStyle="rgba(96,165,250,.18)";ctx.setLineDash([3,6]);ctx.lineWidth=1;
+    ctx.beginPath();ctx.ellipse(cx,cy,r*1.3,r*.34,-.22,Math.PI,Math.PI*2);ctx.stroke();ctx.restore();
+    // sphere
+    g=ctx.createRadialGradient(cx-r*.35,cy-r*.4,r*.1,cx,cy,r);
+    g.addColorStop(0,"rgba(22,52,100,.95)");g.addColorStop(1,"rgba(3,8,18,.98)");
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="rgba(59,158,255,.45)";ctx.lineWidth=1.2;ctx.shadowColor="rgba(59,158,255,.8)";ctx.shadowBlur=14;ctx.stroke();ctx.shadowBlur=0;
+    for(const p of pts){const q=P(p);if(q[2]<=0)continue;const s=.7+q[2]*1.3;ctx.fillStyle="rgba(96,165,250,"+(.1+q[2]*.65).toFixed(3)+")";ctx.fillRect(q[0]-s/2,q[1]-s/2,s,s);}
+    // arcs
+    targets.forEach((tg,i)=>{
+      const c=col(tg.score);
+      ctx.beginPath();let on=false;
+      for(let k=0;k<=48;k++){const q=P(arcPt(home,tg.v,k/48));if(q[2]<-.05){on=false;continue;}if(!on){ctx.moveTo(q[0],q[1]);on=true;}else ctx.lineTo(q[0],q[1]);}
+      ctx.strokeStyle="rgba("+c+",.55)";ctx.lineWidth=1.2;ctx.stroke();
+      const tt=((now/1000)*.3+i*.173)%1,q=P(arcPt(home,tg.v,tt));
+      if(q[2]>-.05){ctx.fillStyle="rgb("+c+")";ctx.shadowColor="rgb("+c+")";ctx.shadowBlur=12;ctx.beginPath();ctx.arc(q[0],q[1],2.3,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+      const e=P(tg.v);
+      if(e[2]>0){ctx.fillStyle="rgba("+c+",.95)";ctx.beginPath();ctx.arc(e[0],e[1],2.6,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle="rgba("+c+",.4)";ctx.lineWidth=1;ctx.beginPath();ctx.arc(e[0],e[1],6+2.5*Math.sin(now/420+i),0,Math.PI*2);ctx.stroke();}
+    });
+    const hp=P(home);
+    if(hp[2]>0){ctx.fillStyle="#fff";ctx.shadowColor="#3b9eff";ctx.shadowBlur=16;ctx.beginPath();ctx.arc(hp[0],hp[1],3.4,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;}
+    // orbit (front half)
+    ctx.save();ctx.strokeStyle="rgba(96,165,250,.35)";ctx.lineWidth=1;
+    ctx.beginPath();ctx.ellipse(cx,cy,r*1.3,r*.34,-.22,0,Math.PI);ctx.stroke();
+    const oa=(now/4000)%(Math.PI*2);
+    if(Math.sin(oa)>0||reduce){const ox=r*1.3*Math.cos(oa),oy=r*.34*Math.sin(oa),cr=Math.cos(-.22),sr=Math.sin(-.22);
+      ctx.fillStyle="#a78bfa";ctx.shadowColor="#a78bfa";ctx.shadowBlur=10;ctx.beginPath();ctx.arc(cx+ox*cr-oy*sr,cy+ox*sr+oy*cr,2.5,0,Math.PI*2);ctx.fill();}
+    ctx.restore();
+  }
+  function loop(now){
+    const dt=last?Math.min(now-last,100):16;last=now;
+    if(!document.hidden&&w){rot+=dt*.00012;draw(now);}
+    requestAnimationFrame(loop);
+  }
+  if("ResizeObserver" in window)new ResizeObserver(resize).observe(cv);else addEventListener("resize",resize);
+  resize();
+  if(!reduce)requestAnimationFrame(loop);
+  return{setTargets(list){
+    // تمثيل مرئي فقط: الموقع على الكرة مشتق من IP وليس موقعاً جغرافياً حقيقياً
+    targets=(list||[]).slice(0,14).map(x=>{const hh=hash(x.ip);return{v:ll(-45+(hh%1000)/1000*105,((hh>>>10)%3600)/10-180),score:+x.score||0};});
+    if(reduce)draw(performance.now());
+  }};
+})();
+
+/* ---------- SAFETY RING ---------- */
+function setRing(pct,has){
+  const C=314.16,fg=$("ringFg");
+  fg.style.strokeDashoffset=has?C*(1-pct/100):C;
+  fg.style.stroke=pct>=90?"var(--ac)":pct>=70?"var(--warn)":"var(--bad)";
+  $("safeVal").textContent=has?pct+"%":"—";
+  $("safeVal").className=has?(pct>=90?"ok":pct>=70?"warn":"bad"):"";
+  $("safeTxt").textContent=!has?"بانتظار البيانات":pct>=90?"مستوى الأمان ممتاز":pct>=70?"توجد اتصالات مشبوهة":"تحذير: اتصالات عالية الخطورة";
+}
+
+/* ---------- TRAFFIC SVG ---------- */
+const W=800,H=240,svgEl=$("svg"),tipEl=$("tip");
+function drawSVG(){
+  const sliced=_traffic.slice(-trafficRange);
+  if(!sliced.length){svgEl.innerHTML="";svgEl._recv=null;$("trafEmpty").style.display="flex";return;}
+  $("trafEmpty").style.display="none";
+  const recv=sliced.map(t=>(t.bytes_recv||0)/1048576),sent=sliced.map(t=>(t.bytes_sent||0)/1048576);
+  const labels=sliced.map(t=>String(t.minute||"").slice(11,16));
+  const max=Math.max(.01,...recv,...sent)*1.15,n=recv.length;
+  const X=i=>n>1?i*W/(n-1):W/2,Y=v=>H-14-(v/max)*(H-34);
+  const path=d=>d.map((v,i)=>(i?"L":"M")+X(i).toFixed(1)+","+Y(v).toFixed(1)).join("");
+  let grid="";for(let i=0;i<=4;i++){const y=20+i*(H-34)/4;grid+=`<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="rgba(96,165,250,.07)" vector-effect="non-scaling-stroke"/>`;}
+  const p1=path(recv),p2=path(sent),x0=X(0).toFixed(1),x1=X(n-1).toFixed(1);
+  svgEl.innerHTML=grid+`<defs><linearGradient id="gr1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b9eff" stop-opacity=".4"/><stop offset="1" stop-color="#3b9eff" stop-opacity="0"/></linearGradient><linearGradient id="gr2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".22"/><stop offset="1" stop-color="#a78bfa" stop-opacity="0"/></linearGradient></defs>`+
+    `<path d="${p1}L${x1},${H}L${x0},${H}Z" fill="url(#gr1)"/><path d="${p1}" fill="none" stroke="#3b9eff" stroke-width="2" vector-effect="non-scaling-stroke"/>`+
+    `<path d="${p2}L${x1},${H}L${x0},${H}Z" fill="url(#gr2)"/><path d="${p2}" fill="none" stroke="#a78bfa" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+  Object.assign(svgEl,{_recv:recv,_sent:sent,_labels:labels,_X:X,_Y:Y});
+}
+$("ch").onmousemove=e=>{
+  const rc=svgEl._recv;if(!rc||!rc.length)return;
+  const rect=svgEl.getBoundingClientRect(),fx=Math.min(1,Math.max(0,(e.clientX-rect.left)/rect.width));
+  const n=rc.length,i=n>1?Math.round(fx*(n-1)):0;
+  const px=svgEl._X(i)/W*rect.width,py=svgEl._Y(rc[i])/H*rect.height;
+  const dot=$("tdot"),ln=$("tline");
+  dot.style.display=ln.style.display="block";dot.style.left=px+"px";dot.style.top=py+"px";ln.style.left=px+"px";
+  tipEl.style.display="block";
+  tipEl.innerHTML="وارد: <b>"+rc[i].toFixed(2)+"</b> MB<br>صادر: <b>"+svgEl._sent[i].toFixed(2)+"</b> MB<br><span class='mut'>"+(svgEl._labels[i]||"")+"</span>";
+  const tw=tipEl.offsetWidth||140,th=tipEl.offsetHeight||70;
+  tipEl.style.left=Math.min(Math.max(0,px+14),rect.width-tw)+"px";
+  tipEl.style.top=Math.min(Math.max(0,py-th-10),rect.height-th)+"px";
+};
+$("ch").onmouseleave=()=>{tipEl.style.display=$("tdot").style.display=$("tline").style.display="none";};
+$("rg").onclick=e=>{
+  const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("#rg .pill").forEach(x=>x.classList.remove("on"));
+  b.classList.add("on");trafficRange=+b.dataset.n;drawSVG();
+};
+
+/* ---------- MAIN REFRESH ---------- */
+async function refresh(){
+  try{
+    const [s,st,al,network]=await Promise.all([api("stats"),api("status"),api("alerts?limit=50"),api("network/devices")]);
+    const traffic=await api("traffic").catch(()=>[]);
+    showErr("");
+
+    const lv=s.levels||{},total=s.total||0,norm=lv["Normal"]||0,sus=lv["Suspicious"]||0,hr=lv["High Risk"]||0,alerts=s.alerts||0;
+    $("tot").textContent=total.toLocaleString("en");
+    $("n0").textContent=norm;$("n1").textContent=sus;$("n2").textContent=hr;$("al").textContent=alerts;
+    const pctSafe=total>0?Math.round(norm/total*100):100;
+    $("pct").textContent=total>0?"▲ "+pctSafe+"% آمنة —":"";
+    [norm,sus,hr].forEach((v,i)=>{$("b"+i).style.width=(total?v/total*100:0)+"%";});
+    $("b3").style.width=Math.min(100,total?alerts/total*100:0)+"%";
+    setRing(pctSafe,total>0);
+
+    const ifaces=network.interfaces||[],devs=network.devices||[];
+    const iface=ifaces[0];
+    $("netLabel").textContent=iface?(iface.interface_alias||"Wi-Fi")+" "+iface.interface_ip:"";
+
+    /* agent */
+    const a=Array.isArray(st)?st[0]:null,online=!!(a&&a.online);
+    if(a)setAgent(String(a.hostname||a.agent_id||"").toUpperCase(),online?(a.state||"متصل"):"غير متصل");
+    else setAgent("لا يوجد عميل","");
+    $("sysDot").className="dot "+(online?"live":a?"off":"");
+    $("sysState").textContent=online?"المراقبة تعمل":a?"العميل غير متصل":"لا يوجد عميل";
+    $("sysSub").textContent=a?(a.hostname||a.agent_id||""):"شغّل agent.py";
+    $("gDot").className="dot "+(online?"live":a?"off":"");
+    $("gState").textContent=online?"مباشر":a?"غير متصل":"بانتظار العميل";
+
+    /* globe */
+    const tops=s.top_destinations||[];
+    Globe.setTargets(tops.map(x=>({ip:x.dst_ip,score:x.max_score})));
+    $("gDest").textContent=tops.length;
+    $("gDev").textContent=ifaces.length+devs.length;
+    $("gScan").textContent=network.last_scan?String(network.last_scan).slice(11,16):"—";
+
+    /* devices */
+    const renderDevices=(metaId,tbId,showFirst)=>{
+      const meta=$(metaId),tb=$(tbId);if(!meta||!tb)return;
+      const cols=showFirst?8:7;
+      tb.innerHTML="";
+      if(!network.last_scan){meta.textContent="ما وصلت قراءة من العميل بعد.";emptyRow(tb,cols,"لا توجد أجهزة بعد.");return;}
+      if(!network.available){meta.textContent="ما انوجدت واجهة شبكة ("+fmtT(network.last_scan)+")";emptyRow(tb,cols,"لا توجد أجهزة.");return;}
+      meta.textContent=ifaces.map(x=>(x.interface_alias||"Wi-Fi")+" "+x.interface_ip+"/"+x.prefix_length).join(" — ")+" • آخر فحص "+fmtT(network.last_scan);
+      ifaces.forEach(x=>{
+        const tr=document.createElement("tr");
+        mkCell(tr,(x.interface_alias||"Wi-Fi")+" ("+x.interface_ip+")");mkCell(tr,"هذا الجهاز");mkCell(tr,x.hostname||"غير معروف");mkCell(tr,x.interface_ip);mkCell(tr,"—");
+        const td=mkCell(tr,"");const sp=document.createElement("span");sp.className="tag";sp.textContent="متصل";td.appendChild(sp);
+        if(showFirst)mkCell(tr,fmtDT(network.last_scan));
+        mkCell(tr,fmtDT(network.last_scan));
+        tb.appendChild(tr);
+      });
+      devs.forEach(x=>{
+        const tr=document.createElement("tr");
+        const ifc=ifaces.find(i=>i.interface_ip===x.interface_ip);
+        mkCell(tr,(x.interface_alias||"Wi-Fi")+" ("+x.interface_ip+")");
+        mkCell(tr,ifc&&ifc.gateway_ip===x.ip?"الراوتر":"جهاز");
+        mkCell(tr,x.hostname||"—");mkCell(tr,x.ip);mkCell(tr,x.mac);
+        const td=mkCell(tr,"");const sp=document.createElement("span");sp.className="tag "+(x.state==="Reachable"?"":"w");sp.textContent=x.state||"—";td.appendChild(sp);
+        if(showFirst)mkCell(tr,fmtDT(x.first_seen));
+        mkCell(tr,fmtDT(x.last_seen));
+        tb.appendChild(tr);
+      });
+    };
+    renderDevices("netMeta","devBody",false);
+    renderDevices("netMetaFull","devBodyFull",true);
+    const gw=ifaces.find(x=>x.gateway_ip)?.gateway_ip;
+    if(gw){$("routerLink").href="http://"+gw+"/";$("routerLink").textContent="فتح صفحة الراوتر ("+gw+") ↗";}
+
+    /* alerts */
+    const alertRows=Array.isArray(al)?al:[];
+    const renderAlerts=(tbId,emptyId,cols)=>{
+      const tb=$(tbId),em=$(emptyId);if(!tb)return;
+      tb.innerHTML="";
+      if(em)em.style.display=alertRows.length?"none":"block";
+      alertRows.forEach(x=>{
+        const tr=document.createElement("tr");
+        mkCell(tr,fmtT(x.created_at));mkCell(tr,x.dst_ip+":"+x.dst_port);mkCell(tr,x.alert_type);
+        mkCell(tr,x.severity_score).className=scoreCls(x.severity_score);
+        if(cols===5)mkCell(tr,x.reason);
+        tb.appendChild(tr);
+      });
+    };
+    renderAlerts("alertBody","alertEmpty",4);
+    renderAlerts("alertsFull","alertsEmptyFull",5);
+
+    /* top */
+    const tp=$("topBody");tp.innerHTML="";
+    if(!tops.length)emptyRow(tp,3,"لا توجد بيانات بعد.");
+    tops.forEach(x=>{const tr=document.createElement("tr");mkCell(tr,x.dst_ip);mkCell(tr,x.n);mkCell(tr,x.max_score).className=scoreCls(x.max_score);tp.appendChild(tr);});
+
+    /* charts */
+    _traffic=Array.isArray(traffic)?traffic:[];drawSVG();
+
+    if(typeof Chart!=="undefined"){
+      const lbl=["Normal","Suspicious","High Risk"],val=[norm,sus,hr],col=["#34d399","#fbbf24","#f87171"];
+      const dOpts={responsive:true,maintainAspectRatio:false,cutout:"72%",plugins:{legend:{display:false},tooltip:{rtl:true}}};
+      const dData=()=>({labels:lbl.map(l=>lvAr[l]),datasets:[{data:val,backgroundColor:col,borderColor:"#0a0f18",borderWidth:3,hoverOffset:6}]});
+      if(!c1)c1=new Chart($("ch1"),{type:"doughnut",data:dData(),options:dOpts});
+      else{c1.data.datasets[0].data=val;c1.update();}
+      if(!c1b)c1b=new Chart($("ch1b"),{type:"doughnut",data:dData(),options:{...dOpts,cutout:"64%",plugins:{tooltip:{rtl:true},legend:{position:"bottom",rtl:true,labels:{boxWidth:10,font:{size:11}}}}}});
+      else{c1b.data.datasets[0].data=val;c1b.update();}
+
+      const grid={color:"rgba(96,165,250,.06)"};
+      const lineOpts={responsive:true,maintainAspectRatio:false,interaction:{mode:"index",intersect:false},
+        scales:{x:{ticks:{maxTicksLimit:8,font:{size:10}},grid},y:{beginAtZero:true,ticks:{maxTicksLimit:5,font:{size:10}},grid}},
+        plugins:{tooltip:{rtl:true},legend:{position:"bottom",rtl:true,labels:{boxWidth:10,font:{size:11}}}}};
+
+      const tl=s.timeline||[];
+      const mins=[...new Set(tl.map(t=>t.minute))];
+      const ds=lbl.map((l,i)=>({label:lvAr[l],borderColor:col[i],backgroundColor:col[i],tension:.35,pointRadius:2,data:mins.map(m=>(tl.find(t=>t.minute===m&&t.risk_level===l)||{n:0}).n)}));
+      const minLbl=mins.map(m=>String(m).length>=16?String(m).slice(11,16):m);
+      if(!c2)c2=new Chart($("ch2"),{type:"line",data:{labels:minLbl,datasets:ds},options:lineOpts});
+      else{c2.data.labels=minLbl;c2.data.datasets=ds;c2.update();}
+
+      const sl=_traffic.slice(-30);
+      const tLabels=sl.map(t=>String(t.minute||"").slice(11,16));
+      const tDs=[
+        {label:"وارد",borderColor:"#3b9eff",backgroundColor:"rgba(59,158,255,.14)",fill:true,tension:.35,pointRadius:2,data:sl.map(t=>(t.bytes_recv||0)/1048576)},
+        {label:"صادر",borderColor:"#a78bfa",backgroundColor:"rgba(167,139,250,.08)",fill:true,tension:.35,pointRadius:2,data:sl.map(t=>(t.bytes_sent||0)/1048576)}
+      ];
+      if(!c3b)c3b=new Chart($("ch3b"),{type:"line",data:{labels:tLabels,datasets:tDs},options:{...lineOpts,scales:{...lineOpts.scales,y:{...lineOpts.scales.y,title:{display:true,text:"MB"}}}}});
+      else{c3b.data.labels=tLabels;c3b.data.datasets=tDs;c3b.update();}
+    }
+
+    await loadConns();
+  }catch(e){onAuthFail(e,"تعذر تحديث اللوحة: ");}
+}
+
+/* ---------- CONNECTIONS ---------- */
+async function loadConns(){
+  const rid=++connRequest;
+  const level=$("lv").value,q=$("q").value,proto=$("proto").value;
+  const lvd=$("lvd").value,qd=$("qd").value,prd=$("prd").value;
+  try{
+    const [rows,rows2]=await Promise.all([
+      api("connections?limit=100&offset="+connOffset+"&level="+encodeURIComponent(level)+"&q="+encodeURIComponent(q)),
+      api("connections?limit=15&offset=0&level="+encodeURIComponent(lvd)+"&q="+encodeURIComponent(qd))
+    ]);
+    if(rid!==connRequest)return;
+
+    const filtered=proto?rows.filter(r=>r.protocol===proto):rows;
+    currentRows=filtered;
+    const tb=$("conns");tb.innerHTML="";
+    if(!filtered.length)emptyRow(tb,9,"لا توجد اتصالات.");
+    filtered.forEach(r=>{
+      const tr=document.createElement("tr");tr.className="click";tr.onclick=()=>showDetail(r.id);
+      mkCell(tr,fmtT(r.first_seen));mkCell(tr,r.src_ip+":"+r.src_port);mkCell(tr,r.dst_ip+":"+r.dst_port);mkCell(tr,r.protocol);mkCell(tr,r.process_name||"—");
+      mkCell(tr,Math.round(r.duration||0));mkCell(tr,r.status);mkBadge(mkCell(tr,""),r.risk_level);mkCell(tr,r.score).className=scoreCls(r.score);
+      tb.appendChild(tr);
+    });
+    $("pageInfo").textContent=filtered.length?(connOffset+1)+"–"+(connOffset+rows.length):"لا توجد نتائج";
+    $("prevPage").disabled=connOffset===0;
+    $("nextPage").disabled=rows.length<100;
+
+    const filt2=prd?rows2.filter(r=>r.protocol===prd):rows2;
+    const lb=$("logBody");lb.innerHTML="";
+    if(!filt2.length)emptyRow(lb,7,"ما وصلت اتصالات بعد.");
+    filt2.forEach(r=>{
+      const tr=document.createElement("tr");tr.className="click";tr.onclick=()=>{go("connections");setTimeout(()=>showDetail(r.id),60);};
+      mkCell(tr,fmtT(r.first_seen));mkCell(tr,r.src_ip+":"+r.src_port);mkCell(tr,r.dst_ip+":"+r.dst_port);mkCell(tr,r.process_name||"—");mkCell(tr,r.protocol);mkCell(tr,r.status);mkBadge(mkCell(tr,""),r.risk_level);
+      lb.appendChild(tr);
+    });
+  }catch(e){onAuthFail(e,"تعذر تحميل الاتصالات: ");}
+}
+
+function changePage(dir){connOffset=Math.max(0,connOffset+dir*100);loadConns();}
+
+function exportConns(){
+  if(!currentRows.length){showErr("لا توجد اتصالات للتصدير.");return;}
+  const q=v=>{let t=String(v??"");if(/^[=+\-@\t\r]/.test(t))t="'"+t;return`"${t.replaceAll('"','""')}"`;};
+  const cols=["first_seen","src_ip","src_port","dst_ip","dst_port","protocol","process_name","duration","status","risk_level","score"];
+  const lines=[cols.join(","),...currentRows.map(r=>cols.map(c=>q(r[c])).join(","))];
+  const blob=new Blob(["\uFEFF"+lines.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="netsentinel.csv";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+async function showDetail(id){
+  try{
+    const d=await api("connections/"+id),c=d.connection;
+    let t="الوجهة: "+c.dst_ip+":"+c.dst_port+"  ("+c.protocol+")\nالمصدر: "+c.src_ip+":"+c.src_port+"\nالعملية: "+(c.process_name||"—")+"  [PID "+(c.pid??"—")+"]\nالمسار: "+(c.process_path||"—")+"\nالتصنيف: "+(lvAr[c.risk_level]||c.risk_level)+"  (الدرجة "+c.score+"/100)\n\nأسباب التصنيف:\n";
+    const als=d.alerts||[];
+    t+=als.length?als.map(a=>" • ["+a.alert_type+"] "+a.reason+" (+"+a.severity_score+")").join("\n"):" • لا توجد مؤشرات اشتباه";
+    $("detail").textContent=t;setTimeout(()=>$("detail").scrollIntoView({behavior:"smooth",block:"center"}),100);
+  }catch(e){onAuthFail(e,"تعذر تحميل التفاصيل: ");}
+}
+
+function start(){refresh();clearInterval(timer);timer=setInterval(refresh,5000);}
+
+/* ---------- BOOT ---------- */
+const launchKey=new URLSearchParams(location.hash.slice(1)).get("admin");
+if(launchKey){KEY=launchKey;history.replaceState(null,"",location.pathname+location.search);}
+if(KEY){
+  $("login").classList.add("hide");
+  api("stats").then(()=>{sessionStorage.setItem("nskey",KEY);start();})
+    .catch(()=>{sessionStorage.removeItem("nskey");KEY="";$("login").classList.remove("hide");});
+}
+</script>
+</body>
+</html>

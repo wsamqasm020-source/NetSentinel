@@ -1,0 +1,4 @@
+# One IP per line. Replace/extend with real feeds (AbuseIPDB / abuse.ch exports).
+# TEST-NET addresses below are for testing only.
+203.0.113.66
+198.51.100.23
